@@ -1,0 +1,20 @@
+@using Todo.Models
+<RadzenCard class="rz-my-3 rz-mx-auto">
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center"
+                 JustifyContent="JustifyContent.SpaceBetween">
+        <RadzenText Style=@(Item.IsFinished ? "text-decoration: line-through;" : "")>@Item.Content</RadzenText>
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+            <RadzenCheckBox TValue="bool" Value="@Item.IsFinished" Change="@(() => HandleToggle.InvokeAsync(Item))"/>
+            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Text"
+                          Click="@(() => HandleDelete.InvokeAsync(Item))"/>
+        </RadzenStack>
+    </RadzenStack>
+</RadzenCard>
+
+@code {
+    [Parameter] public required ListItem Item { get; set; }
+
+    [Parameter] public EventCallback<ListItem> HandleDelete { get; set; }
+
+    [Parameter] public EventCallback<ListItem> HandleToggle { get; set; }
+}

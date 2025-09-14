@@ -1,0 +1,79 @@
+﻿@page "/"
+@using Blazored.LocalStorage
+@using Todo.Components
+@using Todo.Models
+@inject ILocalStorageService LocalStorage
+
+<PageTitle>TodoApp</PageTitle>
+
+<h1>Your list</h1>
+<div @onkeydown="@HandleKeyDown">
+    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.NoWrap" class="rz-mb-10">
+        <RadzenTextBox Immediate="true" @bind-Value="@Input" Placeholder="Enter text" Style="width: 100%"
+                       aria-label="Default TextBox"/>
+        <RadzenButton Style="width:150px;" Click="@HandleAdd" Text="Add" ButtonStyle="ButtonStyle.Primary"/>
+    </RadzenStack>
+</div>
+
+<RadzenText class="rz-mt-4" Visible="@Items.Exists(i => !i.IsFinished)">To do</RadzenText>
+@foreach (var item in Items.Where(i => !i.IsFinished))
+{
+    <SingleItem Item="@item" HandleDelete="@HandleDelete" HandleToggle="@HandleToggle"/>
+}
+<RadzenText class="rz-mt-4" Visible="@Items.Exists(i => i.IsFinished)">Finished</RadzenText>
+@foreach (var item in Items.Where(i => i.IsFinished))
+{
+    <SingleItem Item="@item" HandleDelete="@HandleDelete" HandleToggle="@HandleToggle"/>
+}
+
+@code {
+
+    private const string Key = "items";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var found = await LocalStorage.GetItemAsync<List<ListItem>>(Key);
+
+        if (found is not null)
+        {
+            Items = found;
+        }
+    }
+
+    private async Task Save()
+    {
+        await LocalStorage.SetItemAsync(Key, Items);
+    }
+
+    private List<ListItem> Items = [];
+
+    private string Input = "";
+
+    private async Task HandleAdd()
+    {
+        Items.Insert(0, new ListItem { Content = Input });
+        Input = "";
+        await Save();
+    }
+
+    private async Task HandleDelete(ListItem item)
+    {
+        Items.Remove(item);
+        await Save();
+    }
+
+    private async Task HandleToggle(ListItem item)
+    {
+        item.Toggle();
+        await Save();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs arg)
+    {
+        if (arg.Key == "Enter")
+        {
+            await HandleAdd();
+        }
+    }
+
+}
